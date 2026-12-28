@@ -4,7 +4,7 @@
 // mismo origen github.io, como POS/catálogo).
 // Sube VERSION cuando publiques una versión nueva: el botón «Actualizar»
 // solo aparece en la app cuando esta versión nueva ya se descargó.
-const VERSION = "lector-v1";
+const VERSION = "lector-v2";
 const SHELL = [
   "./lector.html",
   "./lector.webmanifest",

@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Lector de Libros</title>
+<meta name="description" content="Sube tu PDF o EPUB y a leer bonito, tipo Biblia papiro." />
+<link rel="manifest" href="lector.webmanifest" />
+<meta name="theme-color" content="#241708" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Lector" />
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADpUlEQVR4nO3csYpUSRiG4aNuYCBopMGmhuINGJoMqJlGGxgsGCzCXosgm20wgZGTqeANzKVsKGxgKmzQ0Azjftp2n+r6q3yeqBm6e4o+L1UFpzhX7t65vsD/udp7ANQlDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIflnxu148vL3L2+7f+7TiPx3Cv2e/7v3ZW0//ufSXl6++HDacXa0ZB8fx+s9rmxetK7GsDGxbSSMdZo4Hzz8e/5/29eHs970/+/XPdX56sn296aPRFGLmGM+D5x8vFdNoChHHqC4l0qIPcYyt6RotjuFt+1h98hDHVNbtQxwzaLS4iINIHJNosfMQB5E4iMRBJA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iAa4LFPfzx72nsIh3q03Ow9hH1UnzkmKGNc1eOgI3EQVY/jr7dnvYfw8xpgQzpBHx+e7P80wY6qzxx0JA4icRCJg0gcROIgEgeROIjEQSQOInEQiYNogBtvE5z3cRKsiQnKGFf1OOhIHETV45jgpM+4BtiQTtCHk2DMRhxE4iASB5E4iMRBJA4icRCJg0gcROIgEgfRADfeyp73meCO4LdVnznKlrHUHtsqqsdBR+Igqh5H5XW98thWMcCGdPprUFb1mYOOxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRANcONtgjM1ngnWxARljKt6HHQkDqLqcTjp09EAG9IJ+vBMMGYjDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg2iAG28TnPdxEqyJCcoYV/U46EgcRNXjmOCkz7gG2JBO0IeTYMxGHETi6OzRu797DyESR0+bMsr2IY4SavYhjm5qBnGROPr4uowDWzk/Pdm8ePnqyyHfc5E4OkgdVJtLxFHLfn1sp411iePYvnv5D5k/VlxTFnEc2Y4X/of6aLHb2Bjg3krZIx0/etOnxZai0YKyUX3mKFvG0nhs3y3p/PTkYhmrTxtL/Timsce0kT5yKYulTRnLsly5e+f6Wt/14uHtXd52/96n3b/zzfsb+w7nGH57/LnvABplsVF95uj+639D97E1LWMZYkPa/RpU07qJrTWXFSZTfVmhI3EQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgeROIj+A8tamSPMZXf8AAAAAElFTkSuQmCC" />
+<link rel="icon" type="image/svg+xml" href="lector-icon.svg" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; overscroll-behavior:none; -webkit-text-size-adjust:100%; text-size-adjust:100%; touch-action:pan-y; }
+  body { font-family: system-ui, -apple-system, sans-serif; }
+  button { font: inherit; cursor: pointer; min-height: 44px; }
+  input, textarea { font: inherit; }
+  .papyrus { background-image: radial-gradient(ellipse at 18% 8%, rgba(184,134,11,.14), transparent 55%), radial-gradient(ellipse at 85% 92%, rgba(120,72,20,.16), transparent 50%), repeating-linear-gradient(0deg, rgba(120,84,40,.035) 0 2px, transparent 2px 7px), repeating-linear-gradient(90deg, rgba(120,84,40,.03) 0 2px, transparent 2px 9px); }
+  .papyrus-dark { background-image: radial-gradient(ellipse at 18% 8%, rgba(210,154,58,.10), transparent 55%), radial-gradient(ellipse at 85% 92%, rgba(0,0,0,.35), transparent 55%), repeating-linear-gradient(0deg, rgba(240,223,186,.025) 0 2px, transparent 2px 7px), repeating-linear-gradient(90deg, rgba(240,223,186,.02) 0 2px, transparent 2px 9px); }
+  mark.hl { border-radius:3px; padding:0 1px; color:inherit; cursor:pointer; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+  .btn { border:2px solid var(--border); background:transparent; color:var(--ink); border-radius:999px; padding:10px 16px; font-weight:700; }
+  .btn-main { border:none; background:#8a5a1e; color:#fff8e7; border-radius:999px; padding:12px 18px; font-weight:800; }
+  .btn-red { border:none; background:#a83226; color:#fff; border-radius:999px; padding:12px 18px; font-weight:800; }
+  .icon-btn { position:relative; border:none; background:transparent; color:var(--ink); border-radius:999px; padding:10px; font-size:21px; line-height:1; }
+  .badge { position:absolute; top:2px; right:0; background:#a83226; color:#fff; font-size:11px; font-weight:800; border-radius:999px; padding:1px 6px; }
+  .card { border:2px solid var(--border); border-radius:24px; padding:16px; margin-bottom:12px; background:rgba(184,134,11,.06); }
+  .bar { height:10px; border-radius:999px; background:var(--border); overflow:hidden; }
+  .bar > div { height:100%; background:#b8860b; }
+  .dim { color: var(--dim); }
+  .sheet-back { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:50; display:flex; align-items:flex-end; justify-content:center; }
+  .sheet { width:100%; max-width:560px; max-height:92dvh; overflow-y:auto; border-radius:24px 24px 0 0; padding:20px 20px calc(20px + env(safe-area-inset-bottom)); }
+  @media (min-width:640px){ .sheet-back{align-items:center} .sheet{border-radius:24px} }
+  .field { width:100%; border:2px solid var(--border); border-radius:16px; background:transparent; color:var(--ink); padding:12px; }
+  .chip-row { display:flex; gap:8px; flex-wrap:wrap; }
+  .swatch { width:44px; height:44px; min-height:44px; border-radius:999px; border:2px solid var(--border); }
+  #updateBtn { display:none; position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); z-index:60; box-shadow:0 8px 24px rgba(0,0,0,.4); }
+  .reader-head { position:sticky; top:0; z-index:20; border-bottom:1px solid var(--border); padding-top:env(safe-area-inset-top); }
+  .reader-nav { position:sticky; bottom:0; z-index:20; border-top:1px solid var(--border); padding-bottom:env(safe-area-inset-bottom); }
+  .para { text-align:justify; text-indent:1.4em; margin:0 0 1em; }
+  .quote { border-left:4px solid #b8860b; padding-left:16px; font-style:italic; margin:0 0 1em; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button id="updateBtn" class="btn-red" type="button">⬆️ Actualizar</button>
+<input id="fileInput" type="file" accept=".pdf,.epub,application/pdf,application/epub+zip" style="display:none" aria-label="Elegir libro PDF o EPUB" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+"use strict";
+/* ============ Ajustes y temas ============ */
+const FONTS = {
+  georgia: { label: "Biblia (Georgia)", stack: "Georgia, 'Times New Roman', serif" },
+  palatino: { label: "Palatino", stack: "'Palatino Linotype', Palatino, Georgia, serif" },
+  times: { label: "Times", stack: "'Times New Roman', Times, serif" },
+  clara: { label: "Letra clara", stack: "Verdana, system-ui, sans-serif" },
+};
+const THEMES = {
+  papiro: { label: "Papiro", page: "#f3e5c3", ink: "#3d2716", dim: "#7a5c3d", border: "#cbb27f", cls: "papyrus" },
+  oscuro: { label: "Papiro oscuro", page: "#241708", ink: "#f0dfba", dim: "#b99b6d", border: "#4d3620", cls: "papyrus-dark" },
+  sepia: { label: "Sepia suave", page: "#e8dcc0", ink: "#43301c", dim: "#82643f", border: "#c4ad7d", cls: "papyrus" },
+};
+const HL = {
+  amarillo: { label: "Amarillo", bg: "rgba(250,204,21,.55)", bgDark: "rgba(250,204,21,.38)" },
+  verde: { label: "Verde", bg: "rgba(74,222,128,.5)", bgDark: "rgba(74,222,128,.34)" },
+  rosa: { label: "Rosa", bg: "rgba(244,114,182,.45)", bgDark: "rgba(244,114,182,.34)" },
+  azul: { label: "Azul", bg: "rgba(96,165,250,.5)", bgDark: "rgba(96,165,250,.36)" },
+};
+let settings = { theme: "oscuro", fontFamily: "georgia", fontSize: 20, lineHeight: 1.75 };
+try { settings = Object.assign(settings, JSON.parse(localStorage.getItem("lector-ajustes") || "{}")); } catch (e) {}
+function saveSettings() { try { localStorage.setItem("lector-ajustes", JSON.stringify(settings)); } catch (e) {} }
+const theme = () => THEMES[settings.theme] || THEMES.oscuro;
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const word = (b) => (b.format === "epub" ? "Capítulo" : "Página");
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+/* Sin zoom de página: es una app. */
+document.addEventListener("gesturestart", (e) => e.preventDefault());
+document.addEventListener("dblclick", (e) => e.preventDefault());
+
+/* ============ IndexedDB: biblioteca en el teléfono ============ */
+function idb() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("lector-de-libros", 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("books", { keyPath: "id" });
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbAll() {
+  const db = await idb();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction("books").objectStore("books").getAll();
+    req.onsuccess = () => resolve(req.result || []);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function dbPut(book) {
+  const db = await idb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("books", "readwrite");
+    tx.objectStore("books").put(book);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+async function dbDelete(id) {
+  const db = await idb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("books", "readwrite");
+    tx.objectStore("books").delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+/* ============ Parseo EPUB / PDF ============ */
+const clean = (s) => String(s || "").replace(/[​‌‍﻿]/g, "").replace(/\s+/g, " ").trim();
+const countWords = (s) => (clean(s) ? clean(s).split(/\s+/).length : 0);
+function decodeEntities(s) {
+  const named = { amp:"&",lt:"<",gt:">",quot:'"',apos:"'",nbsp:" ",aacute:"á",eacute:"é",iacute:"í",oacute:"ó",uacute:"ú",Aacute:"Á",Eacute:"É",Iacute:"Í",Oacute:"Ó",Uacute:"Ú",ntilde:"ñ",Ntilde:"Ñ",uuml:"ü",iexcl:"¡",iquest:"¿",mdash:"—",ndash:"–",hellip:"…",laquo:"«",raquo:"»",ldquo:"“",rdquo:"”",lsquo:"‘",rsquo:"’" };
+  return String(s).replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
+    .replace(/&([a-zA-Z]+);/g, (m, n) => named[n] || m);
+}
+const stripTags = (html) => clean(decodeEntities(String(html).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, " ")));
+function xhtmlBlocks(html) {
+  const body = String(html).replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<head[\s\S]*?<\/head>/gi, " ");
+  const blocks = []; const re = /<(h[1-6]|p|li|blockquote)\b[^>]*>([\s\S]*?)<\/\1>/gi; let m;
+  while ((m = re.exec(body)) !== null) {
+    const tag = m[1].toLowerCase(); const inner = m[2];
+    if (tag === "blockquote" && /<p\b/i.test(inner)) continue;
+    const text = stripTags(inner); if (!text) continue;
+    blocks.push({ t: tag[0] === "h" ? "h" : tag === "li" ? "li" : tag === "blockquote" ? "q" : "p", text });
+  }
+  if (!blocks.length) {
+    stripTags(body.replace(/<\/(div|section|article|tr)>/gi, "\n\n")).split(/\n{2,}/).forEach((p) => { if (clean(p)) blocks.push({ t: "p", text: clean(p) }); });
+  }
+  return blocks;
+}
+const attr = (tag, name) => { const m = String(tag).match(new RegExp(name + '\\s*=\\s*"([^"]*)"', "i")) || String(tag).match(new RegExp(name + "\\s*=\\s*'([^']*)'", "i")); return m ? m[1] : ""; };
+function resolvePath(baseDir, href) {
+  const parts = (baseDir ? baseDir.split("/") : []).concat(decodeURIComponent(String(href).split("#")[0]).split("/"));
+  const out = [];
+  for (const p of parts) { if (p === "..") out.pop(); else if (p && p !== ".") out.push(p); }
+  return out.join("/");
+}
+async function parseEpub(file, fallbackTitle) {
+  if (typeof JSZip === "undefined") throw new Error("Falta internet la primera vez para cargar el lector de EPUB. Conéctate una vez y vuelve a intentar.");
+  const zip = await JSZip.loadAsync(file);
+  const container = await zip.file("META-INF/container.xml")?.async("string");
+  if (!container) throw new Error("Ese EPUB no se pudo abrir.");
+  const opfPath = attr((container.match(/<rootfile\b[^>]*>/i) || [""])[0], "full-path");
+  const opf = opfPath && await zip.file(opfPath)?.async("string");
+  if (!opf) throw new Error("Ese EPUB no se pudo abrir (sin índice).");
+  const opfDir = opfPath.includes("/") ? opfPath.slice(0, opfPath.lastIndexOf("/")) : "";
+  const dc = (n) => { const m = opf.match(new RegExp("<dc:" + n + "\\b[^>]*>([\\s\\S]*?)</dc:" + n + ">", "i")); return m ? stripTags(m[1]) : ""; };
+  const manifest = new Map();
+  for (const m of opf.matchAll(/<item\b[^>]*>/gi)) { const id = attr(m[0], "id"); if (id) manifest.set(id, { href: attr(m[0], "href"), mediaType: attr(m[0], "media-type"), properties: attr(m[0], "properties") }); }
+  const spine = (opf.match(/<spine\b[^>]*>([\s\S]*?)<\/spine>/i) || [])[1] || "";
+  const ids = [...spine.matchAll(/<itemref\b[^>]*>/gi)].map((m) => attr(m[0], "idref")).filter(Boolean);
+  let cover = null, coverId = "";
+  for (const [id, item] of manifest) if (item.properties.includes("cover-image")) coverId = id;
+  if (!coverId) coverId = attr((opf.match(/<meta\b[^>]*name\s*=\s*"cover"[^>]*>/i) || [""])[0], "content");
+  const coverItem = coverId && manifest.get(coverId);
+  if (coverItem) {
+    const f = zip.file(resolvePath(opfDir, coverItem.href));
+    if (f) {
+      const b64 = await f.async("base64");
+      cover = "data:" + (coverItem.mediaType || "image/jpeg") + ";base64," + b64;
+    }
+  }
+  const units = [];
+  for (const idref of ids) {
+    const item = manifest.get(idref);
+    if (!item || item.properties.includes("nav")) continue;
+    const f = zip.file(resolvePath(opfDir, item.href));
+    if (!f) continue;
+    const html = await f.async("string");
+    const blocks = xhtmlBlocks(html);
+    if (!blocks.length) continue;
+    const heading = (blocks.find((b) => b.t === "h") || {}).text || "";
+    const docTitle = stripTags(((html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i) || [])[1]) || "");
+    units.push({ title: (heading || docTitle || "Capítulo " + (units.length + 1)).slice(0, 160), blocks });
+  }
+  if (!units.length) throw new Error("Ese EPUB no trae texto legible.");
+  return { title: dc("title") || fallbackTitle, author: dc("creator"), units, cover, scanned: false };
+}
+function pdfPageBlocks(items) {
+  const usable = items.filter((i) => i.str.trim());
+  if (!usable.length) return [];
+  const sizes = usable.flatMap((i) => Array(Math.min(40, i.str.length)).fill(i.fontSize)).sort((a, b) => a - b);
+  const bodySize = sizes[Math.floor(sizes.length / 2)] || 12;
+  const sorted = [...usable].sort((a, b) => b.y - a.y || a.x - b.x);
+  const lines = [];
+  for (const item of sorted) {
+    const line = lines.find((l) => Math.abs(l.y - item.y) <= Math.max(2, item.fontSize * 0.45));
+    if (line) { line.text += (line.text.endsWith(" ") || item.str.startsWith(" ") ? "" : " ") + item.str; line.x = Math.min(line.x, item.x); line.size = Math.max(line.size, item.fontSize); }
+    else lines.push({ y: item.y, x: item.x, size: item.fontSize, text: item.str });
+  }
+  lines.sort((a, b) => b.y - a.y);
+  const minX = Math.min(...lines.map((l) => l.x));
+  const blocks = []; let current = "", prev = null;
+  const flush = () => { const t = clean(current.replace(/(\w)-\s+(\w)/g, "$1$2")); if (t) blocks.push({ t: "p", text: t }); current = ""; };
+  for (const line of lines) {
+    const text = clean(line.text);
+    if (!text || /^\d{1,4}$/.test(text)) continue;
+    if (line.size >= bodySize * 1.28 && text.length <= 110) { flush(); blocks.push({ t: "h", text }); prev = line; continue; }
+    if (prev) {
+      const gap = prev.y - line.y;
+      if (gap > bodySize * 2.1 || (line.x - minX > bodySize * 1.2 && clean(prev.text).length < 55)) flush();
+    }
+    current += (current ? " " : "") + text; prev = line;
+  }
+  flush();
+  return blocks;
+}
+async function parsePdf(file, fallbackTitle) {
+  if (typeof pdfjsLib === "undefined") throw new Error("Falta internet la primera vez para cargar el lector de PDF. Conéctate una vez y vuelve a intentar.");
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const data = new Uint8Array(await file.arrayBuffer());
+  const pdf = await pdfjsLib.getDocument({ data }).promise;
+  let title = fallbackTitle, author = "";
+  try { const meta = await pdf.getMetadata(); if (meta.info.Title) title = clean(meta.info.Title); author = clean(meta.info.Author || ""); } catch (e) {}
+  const units = []; let totalChars = 0;
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    const items = tc.items.map((i) => ({ str: i.str, x: i.transform[4], y: i.transform[5], fontSize: Math.hypot(i.transform[2], i.transform[3]) || i.height || 12 }));
+    const blocks = pdfPageBlocks(items);
+    totalChars += blocks.reduce((n, b) => n + b.text.length, 0);
+    const heading = (blocks.find((b) => b.t === "h") || {}).text;
+    units.push({ title: heading ? ("Página " + p + " · " + heading).slice(0, 160) : "Página " + p, blocks });
+  }
+  return { title, author, units, cover: null, scanned: pdf.numPages > 0 && totalChars / pdf.numPages < 40 };
+}
+
+/* ============ Estado ============ */
+let books = [];
+let view = { name: "library" };
+let notice = "";
+let uploadError = "";
+let uploading = "";
+let search = "";
+const app = document.getElementById("app");
+
+function applyVars() {
+  const t = theme();
+  document.body.style.background = t.page;
+  document.body.style.color = t.ink;
+  app.style.setProperty("--ink", t.ink);
+  app.style.setProperty("--dim", t.dim);
+  app.style.setProperty("--border", t.border);
+  app.style.setProperty("--page", t.page);
+}
+async function loadBooks() {
+  books = (await dbAll()).sort((a, b) => (b.lastReadAt || 0) - (a.lastReadAt || 0) || b.createdAt - a.createdAt);
+}
+async function persist(book) { await dbPut(book); }
+
+function bookCard(b, bare) {
+  const pct = Math.round(b.progressPct || 0);
+  const cover = b.cover
+    ? `<img src="${b.cover}" alt="Portada de ${esc(b.title)}" style="width:96px;height:128px;object-fit:cover;border-radius:4px 10px 10px 4px;box-shadow:0 4px 14px rgba(0,0,0,.35)" />`
+    : `<span style="display:flex;flex-direction:column;justify-content:space-between;width:96px;height:128px;padding:8px;border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,#5d3a17 0 8%,#8a5a1e 8% 100%);color:#f6ecd2;box-shadow:0 4px 14px rgba(0,0,0,.35)"><span style="font-family:Georgia,serif;font-weight:700;font-size:14px;line-height:1.25">${esc(b.title)}</span><span style="font-size:11px;font-weight:800;text-transform:uppercase">${esc(b.format)}</span></span>`;
+  return `
+  <div style="display:flex;gap:16px">
+    <button type="button" data-open="${b.id}" aria-label="Leer ${esc(b.title)}" style="border:none;background:none;padding:0;min-height:0">${cover}</button>
+    <div style="flex:1;min-width:0">
+      <h3 style="margin:0;font-family:Georgia,serif;font-size:19px;line-height:1.3">${esc(b.title)}</h3>
+      ${b.author ? `<p class="dim" style="margin:2px 0">${esc(b.author)}</p>` : ""}
+      <p class="dim" style="margin:4px 0;font-size:14px"><b style="text-transform:uppercase">${esc(b.format)}</b> · ${b.units.length} ${word(b).toLowerCase()}s${b.scanned ? " · escaneado" : ""}</p>
+      <div class="bar" role="progressbar" aria-label="Progreso de ${esc(b.title)}" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div>
+      <p style="margin:6px 0 2px;font-weight:600;font-size:14px">${pct >= 100 ? "✅ Terminado" : pct + "% leído · vas en " + word(b).toLowerCase() + " " + ((b.progressUnit || 0) + 1)}</p>
+      <p class="dim" style="margin:2px 0;font-size:14px">🖍️ ${b.highlights.length} subrayado${b.highlights.length === 1 ? "" : "s"} · 📓 ${b.notes.length} nota${b.notes.length === 1 ? "" : "s"}</p>
+      ${b.bookmarkUnit != null ? `<button type="button" data-bookmark="${b.id}" style="border:none;background:none;color:#e0655a;font-weight:700;padding:4px 0;min-height:36px">🔖 Marcador: ${esc(b.bookmarkLabel || word(b) + " " + (b.bookmarkUnit + 1))}</button>` : ""}
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:12px">
+    <button type="button" class="btn-main" data-open="${b.id}" style="flex:1">📖 ${pct > 0 && pct < 100 ? "Seguir leyendo" : "Leer"}</button>
+    ${bare ? "" : `<button type="button" class="btn" data-delete="${b.id}" aria-label="Borrar ${esc(b.title)}" style="color:#e0655a">🗑️</button>`}
+  </div>`;
+}
+
+function renderLibrary() {
+  applyVars();
+  const t = theme();
+  const filtered = books.filter((b) => (b.title + " " + b.author).toLowerCase().includes(search.trim().toLowerCase()));
+  const cont = books.find((b) => b.lastReadAt && (b.progressPct || 0) < 99.5);
+  app.innerHTML = `
+  <div class="${t.cls}" style="min-height:100dvh;background:${t.page};color:${t.ink};padding-top:env(safe-area-inset-top)">
+    <main class="wrap" style="padding-bottom:120px">
+      <header style="display:flex;align-items:flex-start;gap:8px;padding-top:20px">
+        <div style="flex:1">
+          <h1 style="margin:0;font-family:Georgia,serif;font-size:32px">📚 Mi biblioteca</h1>
+          <p class="dim" style="margin:4px 0">Sube tu PDF o EPUB y a leer bonito, tipo Biblia.</p>
+        </div>
+        <button type="button" class="btn" id="settingsBtn">⚙️ Ajustes</button>
+      </header>
+      <button type="button" class="btn-main" id="uploadBtn" ${uploading ? "disabled" : ""} style="width:100%;padding:16px;font-size:18px;margin-top:12px;border-radius:24px">
+        ${uploading ? "Acomodando tu libro… " + esc(uploading) : "⬆️ Subir libro PDF o EPUB"}
+      </button>
+      ${uploading ? `<p class="dim" role="status" style="text-align:center">Estoy sacando el texto y dejándolo chufo para leer…</p>` : ""}
+      ${uploadError ? `<p role="alert" style="border:2px solid #c0392b;color:#e0655a;border-radius:16px;padding:12px;font-weight:600">${esc(uploadError)}</p>` : ""}
+      ${notice ? `<p role="status" style="text-align:center;font-weight:700">${esc(notice)}</p>` : ""}
+      ${books.length === 0 ? `
+        <section style="margin-top:32px;border:2px dashed ${t.border};border-radius:24px;padding:24px;text-align:center">
+          <p style="font-size:48px;margin:0">📖</p>
+          <h2 style="font-family:Georgia,serif">Tu estante está vacío</h2>
+          <p class="dim">Toca «Subir libro PDF o EPUB», elige tu libro de ventas, motivación o el que quieras, y aquí queda guardado en tu teléfono con tu marcador, tus subrayados y tus notas.</p>
+        </section>` : `
+        ${cont ? `<section class="card" style="margin-top:24px;border-color:#b8860b" aria-label="Seguir leyendo"><p style="margin:0 0 10px;font-weight:800;color:#b8860b">▶️ Seguir leyendo</p>${bookCard(cont, true)}</section>` : ""}
+        <label for="search" style="position:absolute;left:-9999px">Buscar en mi biblioteca</label>
+        <input id="search" class="field" placeholder="🔎 Buscar libro o autor…" value="${esc(search)}" style="border-radius:999px;margin-top:20px" />
+        <h2 style="font-family:Georgia,serif">Mis libros (${filtered.length})</h2>
+        ${filtered.length === 0 ? `<p class="dim" style="text-align:center">Ningún libro se llama así, Sergio.</p>` : filtered.map((b) => `<section class="card">${bookCard(b, false)}</section>`).join("")}
+      `}
+    </main>
+  </div>`;
+  document.getElementById("settingsBtn").onclick = () => openSettings(renderLibrary);
+  document.getElementById("uploadBtn").onclick = () => document.getElementById("fileInput").click();
+  const searchEl = document.getElementById("search");
+  if (searchEl) searchEl.oninput = () => { search = searchEl.value; const pos = searchEl.selectionStart; renderLibrary(); const el = document.getElementById("search"); el.focus(); el.setSelectionRange(pos, pos); };
+  app.querySelectorAll("[data-open]").forEach((el) => el.onclick = () => openReader(el.dataset.open));
+  app.querySelectorAll("[data-bookmark]").forEach((el) => el.onclick = () => { const b = books.find((x) => x.id === el.dataset.bookmark); openReader(el.dataset.bookmark, b ? b.bookmarkUnit : null); });
+  app.querySelectorAll("[data-delete]").forEach((el) => el.onclick = async () => {
+    const b = books.find((x) => x.id === el.dataset.delete);
+    if (!b || !confirmSheet(`¿Borrar «${b.title}» con sus notas y subrayados?`)) return;
+    await dbDelete(b.id); await loadBooks(); notice = "Libro borrado."; renderLibrary();
+  });
+}
+function confirmSheet(msg) { return window.confirm(msg); }
+
+/* ============ Lector ============ */
+let reader = null; // { book, unit, selection, selColor }
+function openReader(id, startUnit) {
+  const book = books.find((b) => b.id === id);
+  if (!book) return;
+  reader = { book, unit: startUnit != null ? startUnit : Math.min(book.progressUnit || 0, book.units.length - 1), selection: null, selColor: "amarillo", notice: "" };
+  view = { name: "reader" };
+  renderReader();
+}
+function pctOf() { return reader.book.units.length ? Math.min(100, ((reader.unit + (reader.frac || 0)) / reader.book.units.length) * 100) : 0; }
+let saveTimer = null;
+function saveProgress() {
+  const b = reader.book;
+  b.progressUnit = reader.unit;
+  b.progressPct = pctOf();
+  b.lastReadAt = Date.now();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => persist(b), 500);
+}
+function paraHtml(block, index) {
+  const dark = settings.theme === "oscuro";
+  const hs = reader.book.highlights.filter((h) => h.unitIdx === reader.unit && h.paragraphIdx === index && h.endOffset > h.startOffset)
+    .sort((a, b) => a.startOffset - b.startOffset);
+  let html = "", pos = 0;
+  for (const h of hs) {
+    const start = Math.max(pos, Math.min(h.startOffset, block.text.length));
+    const end = Math.max(start, Math.min(h.endOffset, block.text.length));
+    html += esc(block.text.slice(pos, start));
+    if (end > start) {
+      const c = HL[h.color] || HL.amarillo;
+      html += `<mark class="hl" data-hl="${h.id}" style="background:${dark ? c.bgDark : c.bg}">${esc(block.text.slice(start, end))}</mark>`;
+    }
+    pos = Math.max(pos, end);
+  }
+  html += esc(block.text.slice(pos));
+  const style = `font-family:${(FONTS[settings.fontFamily] || FONTS.georgia).stack};font-size:${settings.fontSize}px;line-height:${settings.lineHeight}`;
+  if (block.t === "h") return `<h2 id="para-${index}" data-para="${index}" style="${style};font-size:${settings.fontSize + 4}px;line-height:1.35;margin:28px 0 12px">${html}</h2>`;
+  if (block.t === "q") return `<blockquote id="para-${index}" data-para="${index}" class="quote" style="${style}">${html}</blockquote>`;
+  if (block.t === "li") return `<p id="para-${index}" data-para="${index}" style="${style};margin:0 0 8px;padding-left:20px;text-indent:-16px">• ${html}</p>`;
+  return `<p id="para-${index}" data-para="${index}" class="para" style="${style}">${html}</p>`;
+}
+function renderReader(scrollTop) {
+  applyVars();
+  const t = theme(); const b = reader.book; const unit = b.units[reader.unit] || { title: "", blocks: [] };
+  const pct = Math.round(pctOf());
+  const marked = b.bookmarkUnit === reader.unit;
+  app.innerHTML = `
+  <div style="display:flex;flex-direction:column;height:100dvh;background:${t.page};color:${t.ink}">
+    <header class="reader-head" style="background:${t.page};border-color:${t.border}">
+      <div class="wrap" style="display:flex;align-items:center;gap:2px;padding-top:6px;padding-bottom:6px">
+        <button type="button" class="icon-btn" id="backBtn" aria-label="Volver a la biblioteca">⬅️</button>
+        <div style="flex:1;min-width:0;text-align:center">
+          <p style="margin:0;font-weight:800;font-family:Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(b.title)}</p>
+          <p class="dim" style="margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(unit.title)}</p>
+        </div>
+        <button type="button" class="icon-btn" id="indexBtn" aria-label="Índice">☰</button>
+        <button type="button" class="icon-btn" id="bookmarkBtn" aria-label="${marked ? "Quitar marcador" : "Poner marcador aquí"}" aria-pressed="${marked}">${marked ? "🔖" : "🏷️"}</button>
+        <button type="button" class="icon-btn" id="notesBtn" aria-label="Notas (${b.notes.length})">📓${b.notes.length ? `<span class="badge">${b.notes.length}</span>` : ""}</button>
+        <button type="button" class="icon-btn" id="hlBtn" aria-label="Subrayados (${b.highlights.length})">🖍️${b.highlights.length ? `<span class="badge">${b.highlights.length}</span>` : ""}</button>
+        <button type="button" class="icon-btn" id="settingsBtn" aria-label="Ajustes de lectura">⚙️</button>
+      </div>
+      <div class="bar" style="height:6px;border-radius:0" role="progressbar" aria-label="Progreso del libro" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div>
+    </header>
+    <div id="scroller" class="${t.cls}" style="flex:1;overflow-y:auto;background:${t.page}">
+      <article class="wrap" id="article" style="max-width:680px;padding-top:24px;padding-bottom:32px">
+        ${marked ? `<p style="color:#e0655a;font-weight:800">🔖 Aquí está tu marcador</p>` : ""}
+        ${b.scanned ? `<p class="dim" style="border:1px solid ${t.border};border-radius:16px;padding:12px">Este PDF es escaneado y en esta versión no se ve la página original; tu marcador, notas y progreso sí se guardan. Para leerlo bonito usa la versión de Muse o un PDF con texto.</p>` : ""}
+        <h1 style="text-align:center;font-family:${(FONTS[settings.fontFamily] || FONTS.georgia).stack};font-size:${settings.fontSize + 7}px;line-height:1.3;margin:0 0 20px">${esc(unit.title)}</h1>
+        ${unit.blocks.map((bl,i)=>({bl,i})).filter(({bl,i})=>!(i===0&&bl.t==="h"&&unit.title.includes(bl.text))).map(({bl,i})=>paraHtml(bl,i)).join("") || `<p class="dim" style="text-align:center">Esta página no trae texto.</p>`}
+        <p class="dim" style="text-align:center;font-size:14px;margin-top:32px">— ${word(b)} ${reader.unit + 1} de ${b.units.length} · ${pct}% del libro —</p>
+        <p class="dim" style="text-align:center;font-size:12px">Mantén presionado un texto para seleccionarlo y subrayarlo.</p>
+      </article>
+    </div>
+    ${reader.notice ? `<div role="status" style="text-align:center;font-weight:700;padding:8px">${esc(reader.notice)} <button type="button" id="noticeClose" aria-label="Cerrar aviso" style="border:none;background:none;color:inherit;font-size:16px">✕</button></div>` : ""}
+    <div id="selBar"></div>
+    <nav class="reader-nav" aria-label="Navegación del libro" style="background:${t.page};border-color:${t.border}">
+      <div class="wrap" style="display:flex;align-items:center;gap:8px;padding-top:8px;padding-bottom:8px">
+        <button type="button" class="btn" id="prevBtn" ${reader.unit <= 0 ? "disabled" : ""} style="flex:1;${reader.unit <= 0 ? "opacity:.4" : ""}">◀ Anterior</button>
+        <button type="button" id="posBtn" aria-label="Ir a capítulo o página" style="border:none;background:none;color:${t.ink};font-weight:800;padding:4px 8px">${reader.unit + 1} / ${b.units.length}<span class="dim" style="display:block;font-size:12px">${pct}% leído</span></button>
+        <button type="button" class="btn-main" id="nextBtn" ${reader.unit >= b.units.length - 1 ? "disabled" : ""} style="flex:1;${reader.unit >= b.units.length - 1 ? "opacity:.4" : ""}">Siguiente ▶</button>
+      </div>
+    </nav>
+  </div>`;
+  const scroller = document.getElementById("scroller");
+  if (scrollTop) scroller.scrollTop = scrollTop;
+  scroller.onscroll = () => {
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    reader.frac = max > 0 ? Math.min(1, scroller.scrollTop / max) : 1;
+    saveProgress();
+  };
+  document.getElementById("backBtn").onclick = async () => { await persist(reader.book); await loadBooks(); view = { name: "library" }; renderLibrary(); };
+  document.getElementById("settingsBtn").onclick = () => openSettings(() => renderReader(scroller.scrollTop));
+  document.getElementById("indexBtn").onclick = openIndex;
+  document.getElementById("posBtn").onclick = openIndex;
+  document.getElementById("notesBtn").onclick = openNotes;
+  document.getElementById("hlBtn").onclick = openHighlights;
+  document.getElementById("bookmarkBtn").onclick = async () => {
+    if (marked) { b.bookmarkUnit = null; b.bookmarkLabel = ""; reader.notice = "Marcador quitado."; }
+    else { b.bookmarkUnit = reader.unit; b.bookmarkLabel = unit.title; reader.notice = "🔖 Marcador puesto aquí. Queda guardado."; }
+    await persist(b); renderReader(scroller.scrollTop);
+  };
+  const go = (u) => { reader.unit = Math.max(0, Math.min(b.units.length - 1, u)); reader.frac = 0; reader.selection = null; saveProgress(); renderReader(0); };
+  document.getElementById("prevBtn").onclick = () => go(reader.unit - 1);
+  document.getElementById("nextBtn").onclick = () => go(reader.unit + 1);
+  const nc = document.getElementById("noticeClose");
+  if (nc) nc.onclick = () => { reader.notice = ""; renderReader(scroller.scrollTop); };
+  const article = document.getElementById("article");
+  const readSel = () => setTimeout(readSelection, 60);
+  article.addEventListener("mouseup", readSel);
+  article.addEventListener("touchend", readSel);
+  article.querySelectorAll("[data-hl]").forEach((el) => el.onclick = () => openHighlightDetail(el.dataset.hl));
+  renderSelBar();
+}
+function readSelection() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  const node = range.startContainer.parentElement?.closest("[data-para]");
+  const endNode = range.endContainer.parentElement?.closest("[data-para]");
+  if (!node || node !== endNode) return;
+  const pre = range.cloneRange();
+  pre.selectNodeContents(node);
+  pre.setEnd(range.startContainer, range.startOffset);
+  const start = pre.toString().length;
+  const text = sel.toString();
+  if (!text.trim()) return;
+  reader.selection = { paragraphIdx: Number(node.dataset.para), start, end: start + text.length, text: text.trim() };
+  reader.selNoteOpen = false;
+  renderSelBar();
+}
+function renderSelBar() {
+  const bar = document.getElementById("selBar");
+  if (!bar) return;
+  const t = theme(); const sel = reader.selection; const dark = settings.theme === "oscuro";
+  if (!sel) { bar.innerHTML = ""; return; }
+  bar.innerHTML = `
+  <div style="border-top:1px solid ${t.border};background:${t.page};padding:12px 16px calc(12px + env(safe-area-inset-bottom))">
+    <p class="dim" style="margin:0 0 8px;font-style:italic;font-size:14px">“${esc(sel.text)}”</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      ${Object.entries(HL).map(([k, c]) => `<button type="button" class="swatch" data-color="${k}" aria-label="Color ${c.label}" aria-pressed="${reader.selColor === k}" style="background:${dark ? c.bgDark : c.bg};border-color:${reader.selColor === k ? t.ink : t.border}"></button>`).join("")}
+      <button type="button" class="btn-red" id="doHighlight" style="flex:1">🖍️ Subrayar</button>
+      <button type="button" class="btn" id="selNoteToggle">Nota</button>
+      <button type="button" class="icon-btn" id="selCancel" aria-label="Cancelar selección">✕</button>
+    </div>
+    ${reader.selNoteOpen ? `
+      <label for="selNote" style="display:block;font-weight:700;margin:12px 0 4px">Nota de este subrayado</label>
+      <textarea id="selNote" class="field" rows="2" placeholder="¿Por qué te importa esta frase?">${esc(reader.selNote || "")}</textarea>
+      <p class="dim" style="font-size:14px;margin:4px 0 0">Escribe la nota y toca «Subrayar»: se guardan juntos.</p>` : ""}
+  </div>`;
+  bar.querySelectorAll("[data-color]").forEach((el) => el.onclick = () => { reader.selColor = el.dataset.color; renderSelBar(); });
+  document.getElementById("selCancel").onclick = () => { reader.selection = null; window.getSelection()?.removeAllRanges(); renderSelBar(); };
+  document.getElementById("selNoteToggle").onclick = () => { reader.selNoteOpen = !reader.selNoteOpen; renderSelBar(); const el = document.getElementById("selNote"); if (el) el.focus(); };
+  const noteEl = document.getElementById("selNote");
+  if (noteEl) noteEl.oninput = () => { reader.selNote = noteEl.value; };
+  document.getElementById("doHighlight").onclick = async () => {
+    reader.book.highlights.push({
+      id: uid(), unitIdx: reader.unit, paragraphIdx: sel.paragraphIdx,
+      startOffset: sel.start, endOffset: sel.end, text: sel.text,
+      color: reader.selColor, note: (reader.selNote || "").trim(), createdAt: Date.now(),
+    });
+    reader.selection = null; reader.selNote = ""; reader.selNoteOpen = false;
+    window.getSelection()?.removeAllRanges();
+    await persist(reader.book);
+    reader.notice = "🖍️ Subrayado guardado.";
+    const st = document.getElementById("scroller")?.scrollTop || 0;
+    renderReader(st);
+  };
+}
+
+/* ============ Hojas: índice, notas, subrayados, ajustes ============ */
+function openSheet(title, bodyHtml) {
+  closeSheet();
+  const t = theme();
+  const back = document.createElement("div");
+  back.className = "sheet-back"; back.id = "sheetBack"; back.setAttribute("role", "dialog"); back.setAttribute("aria-label", title);
+  back.innerHTML = `<div class="sheet" style="background:${t.page};color:${t.ink};--ink:${t.ink};--dim:${t.dim};--border:${t.border}">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px">
+      <h2 style="margin:0;font-size:20px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</h2>
+      <button type="button" class="icon-btn" id="sheetClose" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="sheetBody">${bodyHtml}</div>
+  </div>`;
+  document.body.appendChild(back);
+  document.getElementById("sheetClose").onclick = closeSheet;
+  back.onclick = (e) => { if (e.target === back) closeSheet(); };
+  return document.getElementById("sheetBody");
+}
+function closeSheet() { document.getElementById("sheetBack")?.remove(); }
+
+function openIndex() {
+  const b = reader.book;
+  const body = openSheet("Índice · " + b.title, `
+    ${b.bookmarkUnit != null ? `<button type="button" class="btn-red" id="goBookmark" style="width:100%;margin-bottom:12px">🔖 Ir a mi marcador: ${esc(b.bookmarkLabel || word(b) + " " + (b.bookmarkUnit + 1))}</button>` : ""}
+    <ul style="list-style:none;margin:0;padding:0">
+      ${b.units.map((u, i) => `<li style="border-bottom:1px solid var(--border)">
+        <button type="button" data-unit="${i}" aria-label="Ir a ${esc(u.title)}" style="display:flex;gap:8px;width:100%;text-align:left;border:none;background:none;color:inherit;padding:12px 4px;${i === reader.unit ? "font-weight:800;color:#b8860b" : ""}">
+          <span class="dim" style="width:40px;flex-shrink:0;font-size:14px">${i + 1}</span>
+          <span style="flex:1">${esc(u.title)}</span>
+          ${b.bookmarkUnit === i ? "🔖" : ""}${b.highlights.some((h) => h.unitIdx === i) ? "🖍️" : ""}${b.notes.some((n) => n.unitIdx === i) ? "📓" : ""}
+        </button></li>`).join("")}
+    </ul>`);
+  body.querySelectorAll("[data-unit]").forEach((el) => el.onclick = () => { closeSheet(); reader.unit = Number(el.dataset.unit); reader.frac = 0; saveProgress(); renderReader(0); });
+  const gb = body.querySelector("#goBookmark");
+  if (gb) gb.onclick = () => { closeSheet(); reader.unit = b.bookmarkUnit; reader.frac = 0; saveProgress(); renderReader(0); };
+}
+
+function noteHtml(n) {
+  const b = reader.book;
+  return `<li class="card" style="list-style:none">
+    <p class="dim" style="margin:0 0 4px;font-size:14px;font-weight:700">${n.unitIdx == null ? "📓 Nota del libro" : "📄 " + esc(n.pageLabel || word(b) + " " + (n.unitIdx + 1))}</p>
+    <p style="margin:0;white-space:pre-wrap">${esc(n.body)}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+      ${n.unitIdx != null && n.unitIdx !== reader.unit ? `<button type="button" class="btn" data-note-jump="${n.id}" style="padding:6px 12px;font-size:14px">Ir a ${word(b)==="Capítulo"?"ese":"esa"} ${word(b).toLowerCase()}</button>` : ""}
+      <button type="button" class="btn" data-note-edit="${n.id}" style="padding:6px 12px;font-size:14px">Editar</button>
+      <button type="button" class="btn" data-note-del="${n.id}" aria-label="Borrar nota" style="padding:6px 12px;font-size:14px;color:#e0655a">🗑️ Borrar</button>
+    </div>
+  </li>`;
+}
+function openNotes(scope) {
+  const b = reader.book;
+  const unit = b.units[reader.unit];
+  const here = b.notes.filter((n) => n.unitIdx === reader.unit);
+  const rest = b.notes.filter((n) => n.unitIdx !== reader.unit);
+  const cur = scope || "pagina";
+  const body = openSheet(`📓 Notas (${b.notes.length})`, `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px" role="group" aria-label="Tipo de nota">
+      <button type="button" class="btn" id="scopePage" aria-pressed="${cur === "pagina"}" style="${cur === "pagina" ? "border-color:#b8860b" : ""}">De ${word(b)==="Capítulo"?"este":"esta"} ${word(b).toLowerCase()}</button>
+      <button type="button" class="btn" id="scopeBook" aria-pressed="${cur === "libro"}" style="${cur === "libro" ? "border-color:#b8860b" : ""}">Del libro</button>
+    </div>
+    <label for="newNote" style="display:block;font-weight:700;margin-bottom:4px">${cur === "pagina" ? "Nota en: " + esc(unit.title) : "Nota general del libro"}</label>
+    <textarea id="newNote" class="field" rows="3" placeholder="Escribe tu nota aquí…"></textarea>
+    <p id="noteError" role="alert" style="color:#e0655a;font-weight:700"></p>
+    <button type="button" class="btn-main" id="saveNote" style="width:100%;padding:14px">Guardar nota</button>
+    ${here.length ? `<h3>En ${word(b)==="Capítulo"?"este":"esta"} ${word(b).toLowerCase()} (${here.length})</h3><ul style="margin:0;padding:0">${here.map(noteHtml).join("")}</ul>` : ""}
+    ${rest.length ? `<h3>Todas las demás (${rest.length})</h3><ul style="margin:0;padding:0">${rest.map(noteHtml).join("")}</ul>` : ""}
+    ${b.notes.length === 0 ? `<p class="dim" style="text-align:center;margin-top:24px">Todavía no tienes notas en este libro. Escribe la primera arriba.</p>` : ""}
+  `);
+  body.querySelector("#scopePage").onclick = () => openNotes("pagina");
+  body.querySelector("#scopeBook").onclick = () => openNotes("libro");
+  body.querySelector("#saveNote").onclick = async () => {
+    const text = body.querySelector("#newNote").value.trim();
+    if (!text) { body.querySelector("#noteError").textContent = "Escribe la nota primero, Sergio."; return; }
+    b.notes.unshift({ id: uid(), unitIdx: cur === "pagina" ? reader.unit : null, pageLabel: cur === "pagina" ? unit.title : "Nota del libro", body: text, createdAt: Date.now() });
+    await persist(b); renderReader(document.getElementById("scroller")?.scrollTop || 0); openNotes(cur);
+  };
+  body.querySelectorAll("[data-note-del]").forEach((el) => el.onclick = async () => {
+    b.notes = b.notes.filter((n) => n.id !== el.dataset.noteDel);
+    await persist(b); renderReader(document.getElementById("scroller")?.scrollTop || 0); openNotes(cur);
+  });
+  body.querySelectorAll("[data-note-jump]").forEach((el) => el.onclick = () => {
+    const n = b.notes.find((x) => x.id === el.dataset.noteJump);
+    closeSheet(); if (n && n.unitIdx != null) { reader.unit = n.unitIdx; reader.frac = 0; saveProgress(); renderReader(0); }
+  });
+  body.querySelectorAll("[data-note-edit]").forEach((el) => el.onclick = () => {
+    const n = b.notes.find((x) => x.id === el.dataset.noteEdit);
+    if (!n) return;
+    const edited = window.prompt("Editar nota", n.body);
+    if (edited != null && edited.trim()) { n.body = edited.trim(); persist(b).then(() => { renderReader(document.getElementById("scroller")?.scrollTop || 0); openNotes(cur); }); }
+  });
+}
+
+function openHighlights() {
+  const b = reader.book; const dark = settings.theme === "oscuro";
+  const body = openSheet(`🖍️ Subrayados (${b.highlights.length})`, `
+    ${b.highlights.length === 0 ? `<p class="dim">Todavía no subrayas nada. Mantén presionado un texto en la lectura y toca «Subrayar», o guarda una frase a mano aquí abajo.</p>` : ""}
+    <ul style="margin:0;padding:0">
+      ${b.highlights.map((h) => { const c = HL[h.color] || HL.amarillo; return `<li class="card" style="list-style:none">
+        <p class="dim" style="margin:0 0 4px;font-size:14px;font-weight:700">${esc((b.units[h.unitIdx] || {}).title || word(b) + " " + (h.unitIdx + 1))}</p>
+        <button type="button" data-hl-open="${h.id}" aria-label="Ver subrayado" style="display:block;width:100%;text-align:left;border:none;background:none;color:inherit;padding:0;min-height:0">
+          <mark class="hl" style="background:${dark ? c.bgDark : c.bg}">“${esc(h.text)}”</mark>
+        </button>
+        ${h.note ? `<p style="margin:8px 0 0;white-space:pre-wrap;font-size:14px">📝 ${esc(h.note)}</p>` : ""}
+        <button type="button" class="btn" data-hl-jump="${h.id}" style="margin-top:8px;padding:6px 12px;font-size:14px">Ir a ${word(b)==="Capítulo"?"ese":"esa"} ${word(b).toLowerCase()}</button>
+      </li>`; }).join("")}
+    </ul>
+    <h3>Agregar frase a mano</h3>
+    <label for="manualHl" style="display:block;font-weight:700;font-size:14px;margin-bottom:4px">Frase de ${word(b)==="Capítulo"?"este":"esta"} ${word(b).toLowerCase()}</label>
+    <textarea id="manualHl" class="field" rows="2" placeholder="Copia o escribe la frase que quieres guardar…"></textarea>
+    <label for="manualHlNote" style="display:block;font-weight:700;font-size:14px;margin:12px 0 4px">Nota (si quieres)</label>
+    <textarea id="manualHlNote" class="field" rows="2" placeholder="¿Por qué te importa?"></textarea>
+    <p id="hlError" role="alert" style="color:#e0655a;font-weight:700"></p>
+    <button type="button" class="btn-main" id="saveManualHl" style="width:100%;padding:14px">Guardar frase subrayada</button>
+  `);
+  body.querySelectorAll("[data-hl-jump]").forEach((el) => el.onclick = () => {
+    const h = b.highlights.find((x) => x.id === el.dataset.hlJump);
+    closeSheet();
+    if (h) { reader.unit = h.unitIdx; reader.frac = 0; saveProgress(); renderReader(0); setTimeout(() => document.getElementById("para-" + h.paragraphIdx)?.scrollIntoView({ block: "center" }), 80); }
+  });
+  body.querySelectorAll("[data-hl-open]").forEach((el) => el.onclick = () => openHighlightDetail(el.dataset.hlOpen, true));
+  body.querySelector("#saveManualHl").onclick = async () => {
+    const text = body.querySelector("#manualHl").value.trim();
+    if (!text) { body.querySelector("#hlError").textContent = "Escribe la frase primero, Sergio."; return; }
+    b.highlights.push({ id: uid(), unitIdx: reader.unit, paragraphIdx: -1, startOffset: 0, endOffset: 0, text, color: "amarillo", note: body.querySelector("#manualHlNote").value.trim(), createdAt: Date.now() });
+    await persist(b); renderReader(document.getElementById("scroller")?.scrollTop || 0); openHighlights();
+  };
+}
+
+function openHighlightDetail(id, fromList) {
+  const b = reader.book;
+  const h = b.highlights.find((x) => x.id === id);
+  if (!h) return;
+  const dark = settings.theme === "oscuro";
+  let color = h.color;
+  const body = openSheet("🖍️ Subrayado", `
+    <p style="font-size:18px;line-height:1.6"><mark class="hl" id="hlPreview" style="background:${dark ? (HL[color] || HL.amarillo).bgDark : (HL[color] || HL.amarillo).bg}">“${esc(h.text)}”</mark></p>
+    <p style="font-weight:700;margin-bottom:8px">Color</p>
+    <div class="chip-row" style="margin-bottom:16px">
+      ${Object.entries(HL).map(([k, c]) => `<button type="button" class="swatch" data-hl-color="${k}" aria-label="Color ${c.label}" aria-pressed="${color === k}" style="background:${dark ? c.bgDark : c.bg};border-color:${color === k ? "var(--ink)" : "var(--border)"}"></button>`).join("")}
+    </div>
+    <label for="hlNote" style="display:block;font-weight:700;margin-bottom:4px">Nota de este subrayado</label>
+    <textarea id="hlNote" class="field" rows="3" placeholder="Escribe tu nota…">${esc(h.note || "")}</textarea>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button type="button" class="btn-main" id="saveHl" style="flex:1;padding:14px">Guardar</button>
+      <button type="button" class="btn" id="delHl" aria-label="Borrar subrayado" style="color:#e0655a">🗑️ Borrar</button>
+    </div>
+  `);
+  body.querySelectorAll("[data-hl-color]").forEach((el) => el.onclick = () => {
+    color = el.dataset.hlColor;
+    body.querySelectorAll("[data-hl-color]").forEach((x) => { x.style.borderColor = x.dataset.hlColor === color ? "var(--ink)" : "var(--border)"; x.setAttribute("aria-pressed", x.dataset.hlColor === color); });
+    const c = HL[color] || HL.amarillo;
+    body.querySelector("#hlPreview").style.background = dark ? c.bgDark : c.bg;
+  });
+  body.querySelector("#saveHl").onclick = async () => {
+    h.color = color; h.note = body.querySelector("#hlNote").value.trim();
+    await persist(b); closeSheet(); renderReader(document.getElementById("scroller")?.scrollTop || 0);
+    if (fromList) openHighlights();
+  };
+  body.querySelector("#delHl").onclick = async () => {
+    b.highlights = b.highlights.filter((x) => x.id !== h.id);
+    await persist(b); closeSheet(); renderReader(document.getElementById("scroller")?.scrollTop || 0);
+    if (fromList) openHighlights();
+  };
+}
+
+function openSettings(onDone) {
+  const body = openSheet("⚙️ Ajustes de lectura", `
+    <p style="font-weight:700;margin:0 0 8px">Tema</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px">
+      ${Object.entries(THEMES).map(([k, t]) => `<button type="button" data-theme="${k}" aria-label="Tema ${t.label}" aria-pressed="${settings.theme === k}" style="border:2px solid ${settings.theme === k ? "#b8860b" : t.border};background:${t.page};color:${t.ink};border-radius:16px;padding:12px;text-align:left"><span style="display:block;font-family:Georgia,serif;font-size:18px;font-weight:800">Aa</span><span style="font-size:14px;font-weight:700">${t.label}</span></button>`).join("")}
+    </div>
+    <p style="font-weight:700;margin:0 0 8px">Tipografía</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px">
+      ${Object.entries(FONTS).map(([k, f]) => `<button type="button" data-font="${k}" aria-label="Tipografía ${f.label}" aria-pressed="${settings.fontFamily === k}" class="btn" style="border-radius:16px;text-align:left;${settings.fontFamily === k ? "border-color:#b8860b" : ""}"><span style="display:block;font-family:${f.stack};font-size:20px;font-weight:400">Leer bonito</span><span class="dim" style="font-size:14px">${f.label}</span></button>`).join("")}
+    </div>
+    <p style="font-weight:700;margin:0 0 8px">Tamaño de letra</p>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+      <button type="button" class="btn" id="fontMinus" aria-label="Letra más chica" style="border-radius:999px;padding:10px 16px">−</button>
+      <input type="range" id="fontRange" aria-label="Tamaño de letra" min="15" max="30" step="1" value="${settings.fontSize}" style="flex:1;accent-color:#b8860b" />
+      <button type="button" class="btn" id="fontPlus" aria-label="Letra más grande" style="border-radius:999px;padding:10px 16px">+</button>
+      <b id="fontSizeLabel" style="width:40px;text-align:center">${settings.fontSize}</b>
+    </div>
+    <p style="font-weight:700;margin:0 0 8px">Espacio entre líneas</p>
+    <div style="display:flex;gap:8px;margin-bottom:20px">
+      ${[["Junto", 1.45], ["Normal", 1.75], ["Amplio", 2.05]].map(([label, v]) => `<button type="button" class="btn" data-lh="${v}" aria-label="Interlineado ${label}" aria-pressed="${Math.abs(settings.lineHeight - v) < 0.05}" style="flex:1;${Math.abs(settings.lineHeight - v) < 0.05 ? "border-color:#b8860b" : ""}">${label}</button>`).join("")}
+    </div>
+    <div id="preview" class="${theme().cls}" style="border-radius:16px;padding:16px;background:${theme().page};color:${theme().ink}">
+      <p id="previewText" style="margin:0;font-family:${(FONTS[settings.fontFamily] || FONTS.georgia).stack};font-size:${settings.fontSize}px;line-height:${settings.lineHeight}">Así se va a leer tu libro, Sergio: letra clara sobre papiro, sin zoom y sin pelear con la página.</p>
+    </div>
+  `);
+  const refresh = () => { saveSettings(); openSettings(onDone); };
+  body.querySelectorAll("[data-theme]").forEach((el) => el.onclick = () => { settings.theme = el.dataset.theme; refresh(); });
+  body.querySelectorAll("[data-font]").forEach((el) => el.onclick = () => { settings.fontFamily = el.dataset.font; refresh(); });
+  body.querySelectorAll("[data-lh]").forEach((el) => el.onclick = () => { settings.lineHeight = Number(el.dataset.lh); refresh(); });
+  const range = body.querySelector("#fontRange");
+  range.oninput = () => {
+    settings.fontSize = Number(range.value); saveSettings();
+    body.querySelector("#fontSizeLabel").textContent = settings.fontSize;
+    body.querySelector("#previewText").style.fontSize = settings.fontSize + "px";
+  };
+  body.querySelector("#fontMinus").onclick = () => { settings.fontSize = Math.max(15, settings.fontSize - 1); refresh(); };
+  body.querySelector("#fontPlus").onclick = () => { settings.fontSize = Math.min(30, settings.fontSize + 1); refresh(); };
+  const closeBtn = document.getElementById("sheetClose");
+  const origClose = closeBtn.onclick;
+  closeBtn.onclick = () => { origClose(); if (onDone) onDone(); };
+}
+
+/* ============ Subir libro ============ */
+document.getElementById("fileInput").addEventListener("change", async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  const lower = file.name.toLowerCase();
+  const format = lower.endsWith(".epub") ? "epub" : lower.endsWith(".pdf") ? "pdf" : null;
+  if (!format) { uploadError = "Solo acepto PDF o EPUB, Sergio."; renderLibrary(); return; }
+  if (file.size > 30 * 1024 * 1024) { uploadError = "Ese libro pasa de 30 MB, muy pesado para el teléfono."; renderLibrary(); return; }
+  uploadError = ""; uploading = file.name; notice = ""; renderLibrary();
+  try {
+    const fallback = file.name.replace(/\.(pdf|epub)$/i, "").replace(/[_-]+/g, " ").trim() || "Libro sin título";
+    const parsed = format === "epub" ? await parseEpub(file, fallback) : await parsePdf(file, fallback);
+    const book = {
+      id: uid(), title: parsed.title, author: parsed.author, format,
+      cover: parsed.cover, scanned: parsed.scanned, units: parsed.units,
+      highlights: [], notes: [], progressUnit: 0, progressPct: 0,
+      bookmarkUnit: null, bookmarkLabel: "", lastReadAt: null, createdAt: Date.now(),
+    };
+    await persist(book);
+    await loadBooks();
+    uploading = "";
+    openReader(book.id, 0);
+  } catch (err) {
+    uploading = "";
+    uploadError = err && err.message ? err.message : "No pude abrir ese archivo. Revisa que sea PDF o EPUB.";
+    renderLibrary();
+  }
+});
+
+/* ============ Actualizar solo cuando haya versión nueva ============ */
+if ("serviceWorker" in navigator) {
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (refreshing) return; refreshing = true; window.location.reload();
+  });
+  window.addEventListener("load", async () => {
+    try {
+      let reg;
+      try { reg = await navigator.serviceWorker.register("lector-sw.js", { scope: "./lector.html" }); }
+      catch (e) { reg = await navigator.serviceWorker.register("lector-sw.js"); }
+      const showUpdate = () => {
+        const btn = document.getElementById("updateBtn");
+        btn.style.display = "block";
+        btn.onclick = () => {
+          btn.textContent = "Actualizando…";
+          if (reg.waiting) reg.waiting.postMessage({ type: "SKIP_WAITING" });
+          else window.location.reload();
+        };
+      };
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdate();
+      reg.addEventListener("updatefound", () => {
+        const worker = reg.installing;
+        if (!worker) return;
+        worker.addEventListener("statechange", () => {
+          if (worker.state === "installed" && navigator.serviceWorker.controller) showUpdate();
+        });
+      });
+      const check = () => reg.update().catch(() => {});
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+      setInterval(check, 60 * 60 * 1000);
+    } catch (e) { /* sin service worker: la app igual funciona */ }
+  });
+}
+
+/* ============ Arranque ============ */
+(async () => {
+  try { await loadBooks(); } catch (e) { books = []; }
+  renderLibrary();
+})();
+</script>
+</body>
+</html>

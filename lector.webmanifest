@@ -1,0 +1,20 @@
+{
+  "background_color": "#241708",
+  "description": "Sube tu PDF o EPUB y a leer bonito, tipo Biblia papiro: marcador, subrayados, notas y progreso.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "any",
+      "src": "lector-icon.svg",
+      "type": "image/svg+xml"
+    }
+  ],
+  "lang": "es",
+  "name": "Lector de Libros",
+  "orientation": "portrait",
+  "scope": "./lector.html",
+  "short_name": "Lector",
+  "start_url": "./lector.html",
+  "theme_color": "#241708"
+}
